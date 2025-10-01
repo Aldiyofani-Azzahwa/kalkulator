@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulator</title>
+  <style>
+    body {
+      display: flex; align-items: center; justify-content: center;
+      height: 100vh; margin: 0;
+      background: linear-gradient(135deg,#862525,#ffffff);
+      font-family: Arial, sans-serif;
+    }
+    .calculator {
+      width: 320px; background:#fff; border-radius:16px;
+      box-shadow:0 10px 30px rgba(20,30,60,0.12); padding:18px
+    }
+    .display {
+      height:64px; background:#0f1724; color:#e6eef8; border-radius:10px;
+      padding:12px; font-size:20px; display:flex; flex-direction:column;
+      justify-content:center; align-items:flex-end;
+    }
+    .display .expr { font-size:13px; color:#9fb0d8; }
+    .display .res { font-weight:600; font-size:22px }
+    .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px }
+    button {
+      height:52px; border-radius:10px; border:0; font-size:18px; cursor:pointer;
+    }
+    .btn-op { background:#f1f5f9 }
+    .btn-eq { grid-column:span 2; background:#0b74ff; color:#fff }
+    .btn-clear { background:#ff6b6b; color:#fff }
+    .btn-num { background:#f8fafc }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display">
+      <div class="expr" id="expr">&nbsp;</div>
+      <div class="res" id="res">0</div>
+    </div>
+
+    <div class="keys">
+      <button class="btn-clear" id="clear">C</button>
+      <button class="btn-op" data-op="%">%</button>
+      <button class="btn-op" data-op="/">÷</button>
+      <button class="btn-op" data-op="*">×</button>
+
+      <button class="btn-num" data-num="7">7</button>
+      <button class="btn-num" data-num="8">8</button>
+      <button class="btn-num" data-num="9">9</button>
+      <button class="btn-op" data-op="-">−</button>
+
+      <button class="btn-num" data-num="4">4</button>
+      <button class="btn-num" data-num="5">5</button>
+      <button class="btn-num" data-num="6">6</button>
+      <button class="btn-op" data-op="+">+</button>
+
+      <button class="btn-num" data-num="1">1</button>
+      <button class="btn-num" data-num="2">2</button>
+      <button class="btn-num" data-num="3">3</button>
+      <button class="btn-num" data-num="0">0</button>
+
+      <button class="btn-num" data-num=".">.</button>
+      <button class="btn-eq" id="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    const exprEl = document.getElementById('expr');
+    const resEl = document.getElementById('res');
+    let expression = '';
+
+    function updateDisplay(){
+      exprEl.textContent = expression || '\u00A0';
+      resEl.textContent = expression || '0';
+    }
+
+    function push(ch){
+      if(/[+\-/%.]$/.test(expression) && /[+\-/%.]/.test(ch)) return;
+      expression += ch;
+      updateDisplay();
+    }
+
+    document.querySelectorAll('[data-num]').forEach(b =>
+      b.addEventListener('click', e => push(e.target.dataset.num))
+    );
+    document.querySelectorAll('[data-op]').forEach(b =>
+      b.addEventListener('click', e => push(e.target.dataset.op))
+    );
+
+    document.getElementById('clear').addEventListener('click', ()=>{
+      expression = ''; updateDisplay();
+    });
+
+    function safeEval(expr){
+      if(!/^[-+*/%0-9. ()]+$/.test(expr)) throw new Error('Invalid');
+      expr = expr.replace(/%/g,'/100');
+      return Function('return ('+expr+')')();
+    }
+
+    document.getElementById('equals').addEventListener('click', ()=>{
+      try{
+        if(!expression) return;
+        
+        if(/[+\-*/]/.test(expression)){
+          resEl.textContent = "HIDUP JOKOWI";
+        } else {
+          const val = safeEval(expression);
+          resEl.textContent = val;
+          expression = String(val);
+        }
+      }catch{
+        resEl.textContent = 'Error';
+        expression = '';
+      }
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
